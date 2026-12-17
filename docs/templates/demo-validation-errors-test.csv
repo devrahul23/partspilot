@@ -1,0 +1,7 @@
+*Action(SiteID=US|Country=US|Currency=USD|Version=1193),ItemID,CustomLabel,*Category,*Title,*ConditionID,*StartPrice,*Quantity,PicURL,ShippingProfileName,C:Brand,C:Manufacturer Part Number,Relationship,RelationshipDetails
+Add,,AP-OK-100,33564,Valid Ceramic Brake Pads Front Axle Set,1000,52.00,7,https://cdn.example.com/parts/ok-100.jpg,Standard US Ground,Brembo,P28095N,,
+,,,,,,,,,,,,Compatibility,Year=2020|Make=Honda|Model=Accord|Trim=EX|Engine=1.5L
+Add,,AP-OK-100,33564,Duplicate CustomLabel SKU Should Be Blocked,1000,52.00,3,https://cdn.example.com/parts/dup.jpg,Standard US Ground,Brembo,P28095N,,
+Add,,AP-LONG-101,33567,This Listing Title Intentionally Exceeds The Official Eighty Character eBay Limit To Verify Validation,1000,89.00,5,https://cdn.example.com/parts/long.jpg,Standard US Ground,PowerStop,AR82100,,
+Add,,AP-SSRF-102,33567,Insecure Localhost HTTP Image And Bad ConditionID,9999,44.00,0,http://127.0.0.1/my brake rotor.jpg,Standard US Ground,PowerStop,AR82101,,
+Revise,,=CMD('calc'),33576,Missing ItemID For Revise And Formula Prefix In SKU,3000,99.00,2,https://cdn.example.com/parts/alt.jpg,Standard US Ground,Denso,210-1122,,

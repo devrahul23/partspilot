@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Relister.Api/Relister.Api.csproj" />
+    <Project Path="src/Relister.Application/Relister.Application.csproj" />
+    <Project Path="src/Relister.Contracts/Relister.Contracts.csproj" />
+    <Project Path="src/Relister.Domain/Relister.Domain.csproj" />
+    <Project Path="src/Relister.Infrastructure/Relister.Infrastructure.csproj" />
+    <Project Path="src/Relister.Integrations.Ebay/Relister.Integrations.Ebay.csproj" />
+    <Project Path="src/Relister.Worker/Relister.Worker.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Relister.ContractTests/Relister.ContractTests.csproj" />
+    <Project Path="tests/Relister.IntegrationTests/Relister.IntegrationTests.csproj" />
+    <Project Path="tests/Relister.SandboxE2E/Relister.SandboxE2E.csproj" />
+    <Project Path="tests/Relister.UnitTests/Relister.UnitTests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,409 @@
+@if (loadingBar.active()) {
+  <div class="top-loading-bar" aria-hidden="true"></div>
+}
+
+@if (auth.isAuthenticated()) {
+  <div class="shell-root">
+    @if (mobileNavOpen()) {
+      <div class="mobile-rail-backdrop" (click)="closeMobileNav()" aria-hidden="true"></div>
+    }
+    <!-- Collapsible Left App Drawer (248px Expanded / 68px Icon Rail / Mobile Slide-Over) -->
+    <aside
+      class="left-rail"
+      [class.collapsed]="sidebarCollapsed()"
+      [class.mobile-open]="mobileNavOpen()"
+      aria-label="Primary navigation"
+    >
+      <div class="rail-brand-row">
+        <a class="brand-lockup" routerLink="/overview" (click)="closeMobileNav()" title="eBay Manager Home">
+          <div class="brand-left">
+            <div class="brand-glyph" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+                <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+                <path d="M16 16h5v5" />
+              </svg>
+            </div>
+            <div class="rail-label">
+              <span class="brand-name">eBay Manager</span>
+              <span class="brand-sub">Used Auto Parts Console</span>
+            </div>
+          </div>
+        </a>
+        <button
+          type="button"
+          class="rail-collapse-btn"
+          (click)="toggleDrawer()"
+          [title]="sidebarCollapsed() ? 'Expand drawer (Ctrl+B)' : 'Collapse drawer (Ctrl+B)'"
+          aria-label="Toggle navigation drawer"
+        >
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 18 9 12 15 6" />
+          </svg>
+        </button>
+      </div>
+
+      <a class="rail-cta" routerLink="/listings/new" (click)="closeMobileNav()" title="Add Product">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19" />
+          <line x1="5" y1="12" x2="19" y2="12" />
+        </svg>
+        <span class="rail-label">Add Product</span>
+      </a>
+
+      <div class="rail-section">
+        <div class="rail-group-title">Home</div>
+        <nav class="rail-nav">
+          <a class="rail-item" routerLink="/overview" routerLinkActive="active" (click)="closeMobileNav()" title="Dashboard">
+            <span class="rail-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="9" rx="1" />
+                <rect x="14" y="3" width="7" height="5" rx="1" />
+                <rect x="14" y="12" width="7" height="9" rx="1" />
+                <rect x="3" y="16" width="7" height="5" rx="1" />
+              </svg>
+              <span class="rail-label">Dashboard</span>
+            </span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-group-title">Listings</div>
+        <nav class="rail-nav">
+          <a class="rail-item" routerLink="/listings/active" routerLinkActive="active" (click)="closeMobileNav()" title="Active Listings">
+            <span class="rail-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
+              <span class="rail-label">Active Listings</span>
+            </span>
+          </a>
+
+          <a class="rail-item" routerLink="/listings/ended" routerLinkActive="active" (click)="closeMobileNav()" title="Ended Listings">
+            <span class="rail-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <span class="rail-label">Ended Listings</span>
+            </span>
+          </a>
+
+          <a class="rail-item" routerLink="/listings/new" routerLinkActive="active" (click)="closeMobileNav()" title="Add Product">
+            <span class="rail-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span class="rail-label">Add Product</span>
+            </span>
+          </a>
+
+          <a class="rail-item" routerLink="/imports" routerLinkActive="active" (click)="closeMobileNav()" title="Bulk CSV / Excel Studio">
+            <span class="rail-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" y1="3" x2="12" y2="15" />
+              </svg>
+              <span class="rail-label">Bulk CSV / Excel</span>
+            </span>
+            <span class="rail-badge rail-label">XLSX</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-group-title">Operations</div>
+        <nav class="rail-nav">
+          <a class="rail-item" routerLink="/orders" routerLinkActive="active" (click)="closeMobileNav()" title="Orders & Sold Parts">
+            <span class="rail-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <path d="M16 10a4 4 0 0 1-8 0" />
+              </svg>
+              <span class="rail-label">Orders &amp; Sales</span>
+            </span>
+          </a>
+
+          <a class="rail-item" routerLink="/inventory-csv" routerLinkActive="active" (click)="closeMobileNav()" title="Inventory Stock">
+            <span class="rail-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+              </svg>
+              <span class="rail-label">Inventory Stock</span>
+            </span>
+          </a>
+
+          <a class="rail-item" routerLink="/operations" routerLinkActive="active" (click)="closeMobileNav()" title="Operations & Jobs">
+            <span class="rail-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+              </svg>
+              <span class="rail-label">Operations &amp; Jobs</span>
+            </span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="rail-section">
+        <div class="rail-group-title">Store</div>
+        <nav class="rail-nav">
+          <a class="rail-item" routerLink="/ebay-connection" routerLinkActive="active" (click)="closeMobileNav()" title="eBay Account">
+            <span class="rail-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+              </svg>
+              <span class="rail-label">eBay Account</span>
+            </span>
+          </a>
+
+          <a class="rail-item" routerLink="/settings" routerLinkActive="active" (click)="closeMobileNav()" title="Settings">
+            <span class="rail-item-left">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="3" />
+                <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
+              </svg>
+              <span class="rail-label">Settings</span>
+            </span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="rail-footer">
+        <div class="user-row" [title]="(auth.session()?.email || '') + ' · ' + (auth.session()?.tenantName || 'Auto Parts Workspace')">
+          <div class="user-avatar">{{ userInitials() }}</div>
+          <div class="rail-label" style="min-width: 0; flex: 1;">
+            <div style="font-size: 12.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              {{ auth.session()?.email }}
+            </div>
+            <div class="muted" style="font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">
+              {{ auth.session()?.tenantName || 'Auto Parts Workspace' }}
+            </div>
+          </div>
+        </div>
+        <button type="button" class="btn sm rail-signout-btn" (click)="requestSignOut()" title="Sign out">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+            <polyline points="16 17 21 12 16 7" />
+            <line x1="21" y1="12" x2="9" y2="12" />
+          </svg>
+          <span class="rail-label">Sign out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Right Column -->
+    <div class="shell-main">
+      <header class="topbar">
+        <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0;">
+          <button
+            type="button"
+            class="drawer-toggle-btn"
+            aria-label="Toggle left navigation drawer"
+            [attr.aria-expanded]="!sidebarCollapsed()"
+            [title]="sidebarCollapsed() ? 'Open navigation drawer (Ctrl+B)' : 'Collapse navigation drawer (Ctrl+B)'"
+            (click)="toggleDrawer()"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3" />
+              <line x1="9" y1="3" x2="9" y2="21" />
+            </svg>
+          </button>
+
+          <form class="cmd-bar" (ngSubmit)="onQuickSearch()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input
+            type="search"
+            [ngModel]="quickQuery()"
+            (ngModelChange)="quickQuery.set($event)"
+            name="quickQuery"
+            placeholder="Search listings by Item ID, SKU, or title..."
+          />
+          <button type="button" class="kbd" style="cursor: pointer;" (click)="paletteOpen.set(true)">Ctrl+K</button>
+        </form>
+        </div>
+
+        <div class="topbar-actions">
+          @if (ebayStatus.isConnected()) {
+            <a class="pill ok" routerLink="/ebay-connection" style="text-decoration: none;" title="Connected eBay seller account">
+              eBay Connected
+            </a>
+          } @else if (ebayStatus.isDisconnected()) {
+            <a class="pill warn" routerLink="/ebay-connection" style="text-decoration: none;" title="Reconnect eBay to sync or push changes">
+              eBay Disconnected · Read-Only
+            </a>
+          }
+          <span class="pill ok">Approval-First</span>
+          <button type="button" class="theme-toggle" (click)="theme.toggle()" title="Switch Light / Dark theme">
+            @if (theme.theme() === 'light') {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+              </svg>
+              Dark
+            } @else {
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="5" />
+                <line x1="12" y1="1" x2="12" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="23" />
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                <line x1="1" y1="12" x2="3" y2="12" />
+                <line x1="21" y1="12" x2="23" y2="12" />
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+              </svg>
+              Light
+            }
+          </button>
+        </div>
+      </header>
+
+      <main class="main-canvas">
+        <div class="page-container">
+          @if (isOffline()) {
+            <div class="banner danger" role="alert" style="margin-bottom: 14px;">
+              <div>
+                <strong>You are offline</strong> — check your internet connection. Changes cannot be synced to eBay until you reconnect.
+              </div>
+            </div>
+          }
+          @if (ebayStatus.isDisconnected()) {
+            <div
+              class="banner warn"
+              style="display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 16px;"
+            >
+              <div>
+                <strong>eBay Account Disconnected · Read-Only Mode</strong>
+                <div style="font-size: 12.5px; opacity: 0.9; margin-top: 2px;">
+                  You can still view your synced listings, CSV drafts, and audit history, or export data. Reconnect your eBay account to sync, create, edit, delist, or relist.
+                </div>
+              </div>
+              <a class="btn accent sm" routerLink="/ebay-connection">Connect eBay Account</a>
+            </div>
+          }
+          <router-outlet />
+        </div>
+      </main>
+    </div>
+
+    <!-- Command Palette (Ctrl+K) -->
+    @if (paletteOpen()) {
+      <div class="cmd-backdrop" (click)="paletteOpen.set(false)">
+        <div class="cmd-dialog" (click)="$event.stopPropagation()">
+          <div class="cmd-input-row">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              type="text"
+              [ngModel]="paletteFilter()"
+              (ngModelChange)="paletteFilter.set($event)"
+              placeholder="Jump to any view..."
+              autofocus
+            />
+            <span class="kbd">ESC</span>
+          </div>
+          <div class="cmd-list">
+            @for (cmd of filteredCommands(); track cmd.route) {
+              <button type="button" class="cmd-option" (click)="jumpTo(cmd.route)">
+                <span style="font-weight: 600;">{{ cmd.label }}</span>
+                <span class="muted" style="font-size: 11.5px;">{{ cmd.hint }}</span>
+              </button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Sign Out Confirmation Modal (Yes / No) -->
+    @if (signOutConfirmOpen()) {
+      <div class="cmd-backdrop" (click)="cancelSignOut()" role="dialog" aria-modal="true" aria-labelledby="signout-dialog-title">
+        <div class="polaris-card polaris-card-pad" style="width: 100%; max-width: 390px; margin: 16px;" (click)="$event.stopPropagation()">
+          <h3 id="signout-dialog-title" style="margin: 0 0 6px; font-size: 16px;">Sign out of eBay Manager?</h3>
+          <p class="muted" style="margin: 0 0 18px; font-size: 13px;">
+            You are currently signed in as <strong>{{ auth.session()?.email }}</strong>
+            ({{ auth.session()?.tenantName || 'Auto Parts Workspace' }}). Do you want to sign out?
+          </p>
+          <div style="display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="button" class="btn" [disabled]="signingOut()" (click)="cancelSignOut()">
+              No, Stay
+            </button>
+            <button type="button" class="btn danger" [disabled]="signingOut()" (click)="confirmSignOut()">
+              {{ signingOut() ? 'Signing out...' : 'Yes, Sign Out' }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Global Reusable Yes / No Confirmation Modal -->
+    @if (confirmDialog.state(); as dlg) {
+      <div class="cmd-backdrop" (click)="confirmDialog.resolve(false)" role="dialog" aria-modal="true" aria-labelledby="confirm-dialog-title">
+        <div class="polaris-card polaris-card-pad" style="width: 100%; max-width: 410px; margin: 16px;" (click)="$event.stopPropagation()">
+          <h3 id="confirm-dialog-title" style="margin: 0 0 6px; font-size: 16px;">{{ dlg.title }}</h3>
+          <p class="muted" style="margin: 0 0 18px; font-size: 13.5px;">{{ dlg.message }}</p>
+          <div style="display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="button" class="btn" (click)="confirmDialog.resolve(false)">
+              {{ dlg.cancelLabel }}
+            </button>
+            <button type="button" class="btn" [class.danger]="dlg.danger" [class.accent]="!dlg.danger" (click)="confirmDialog.resolve(true)">
+              {{ dlg.confirmLabel }}
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Global Photo Lightbox Zoom Modal -->
+    @if (lightbox.state(); as lb) {
+      <div class="lightbox-backdrop" (click)="lightbox.close()" role="dialog" aria-modal="true" aria-label="Photo preview">
+        <div class="lightbox-stage" (click)="$event.stopPropagation()">
+          <div class="lightbox-bar">
+            <span class="tnum" style="font-size: 13px; font-weight: 600;">
+              {{ lb.caption ? lb.caption + ' · ' : '' }}Photo {{ lb.index + 1 }} of {{ lb.images.length }}
+            </span>
+            <div style="display: flex; gap: 8px; align-items: center;">
+              <a class="btn sm" [href]="lb.images[lb.index]" target="_blank" rel="noopener noreferrer">Open Original ↗</a>
+              <button type="button" class="toast-close" style="padding: 5px 10px; font-size: 13px;" (click)="lightbox.close()" aria-label="Close photo preview">✕</button>
+            </div>
+          </div>
+          <div class="lightbox-img-wrap">
+            @if (lb.images.length > 1) {
+              <button type="button" class="lightbox-nav prev" (click)="lightbox.prev()" aria-label="Previous photo">‹</button>
+            }
+            <img [src]="lb.images[lb.index]" alt="Auto part full preview" />
+            @if (lb.images.length > 1) {
+              <button type="button" class="lightbox-nav next" (click)="lightbox.next()" aria-label="Next photo">›</button>
+            }
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Global Toasts -->
+    <div class="toast-stack" aria-live="polite">
+      @for (t of toast.items(); track t.id) {
+        <div class="toast-card" [class]="'toast-card toast-' + t.kind">
+          <div>
+            <div style="font-weight: 650; font-size: 13.5px;">{{ t.title }}</div>
+            @if (t.detail) {
+              <div class="toast-detail">{{ t.detail }}</div>
+            }
+          </div>
+          <button type="button" class="toast-close" aria-label="Dismiss notification" (click)="toast.dismiss(t.id)">✕</button>
+        </div>
+      }
+    </div>
+  </div>
+} @else {
+  <router-outlet />
+}

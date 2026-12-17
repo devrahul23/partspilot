@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>relister-api-dev-secrets</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.*" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.15" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.*" />
+    <PackageReference Include="Serilog.AspNetCore" Version="11.0.1" />
+    <PackageReference Include="System.Text.Json" Version="11.0.*" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Relister.Application\Relister.Application.csproj" />
+    <ProjectReference Include="..\Relister.Infrastructure\Relister.Infrastructure.csproj" />
+    <ProjectReference Include="..\Relister.Integrations.Ebay\Relister.Integrations.Ebay.csproj" />
+    <ProjectReference Include="..\Relister.Contracts\Relister.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

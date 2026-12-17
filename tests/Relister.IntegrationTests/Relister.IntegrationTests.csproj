@@ -1,0 +1,34 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.*" />
+    <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.*" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.*" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="System.Text.Json" Version="11.0.*" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.4" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Relister.Application\Relister.Application.csproj" />
+    <ProjectReference Include="..\..\src\Relister.Domain\Relister.Domain.csproj" />
+    <ProjectReference Include="..\..\src\Relister.Infrastructure\Relister.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Relister.Api\Relister.Api.csproj" />
+    <ProjectReference Include="..\..\src\Relister.Worker\Relister.Worker.csproj" />
+    <ProjectReference Include="..\..\src\Relister.Contracts\Relister.Contracts.csproj" />
+  </ItemGroup>
+
+</Project>

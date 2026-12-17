@@ -1,0 +1,94 @@
+name: Deploy to Azure App Service
+
+# Every push to main: test -> build Angular + .NET 10 single-host bundle -> deploy to Azure.
+# Required GitHub repository settings (Settings -> Secrets and variables -> Actions):
+#   Secret   AZURE_WEBAPP_PUBLISH_PROFILE  = contents of the .PublishSettings file downloaded from the Web App Overview page
+#   Variable AZURE_WEBAPP_NAME             = your Azure Web App name (e.g. partspilot-console)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-azure
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Restore .NET
+        run: dotnet restore Relister.slnx
+
+      - name: Build & test .NET
+        run: |
+          dotnet build Relister.slnx --no-restore -c Release
+          dotnet test Relister.slnx --no-build -c Release
+
+      - name: Build Angular (production)
+        working-directory: web
+        run: |
+          npm ci
+          npm run build -- --configuration=production
+
+      - name: Bundle Angular SPA into API wwwroot
+        run: |
+          SPA=web/dist/web/browser
+          [ -f "$SPA/index.html" ] || SPA=web/dist/web
+          rm -rf src/Relister.Api/wwwroot
+          mkdir -p src/Relister.Api/wwwroot
+          cp -r "$SPA"/. src/Relister.Api/wwwroot/
+
+      - name: Publish Relister.Api
+        run: dotnet publish src/Relister.Api/Relister.Api.csproj -c Release -o publish/api
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: api
+          path: publish/api
+          retention-days: 7
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: ${{ steps.deploy.outputs.webapp-url }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: api
+          path: api
+
+      - name: Deploy to Azure Web App
+        id: deploy
+        uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEBAPP_NAME }}
+          publish-profile: ${{ secrets.AZURE_WEBAPP_PUBLISH_PROFILE }}
+          package: api
+
+      - name: Health check (/ready)
+        run: |
+          URL="${{ steps.deploy.outputs.webapp-url }}/ready"
+          for i in $(seq 1 12); do
+            if curl -fsS "$URL"; then echo; echo "App is ready"; exit 0; fi
+            echo "Waiting for app to warm up ($i/12)..."; sleep 10
+          done
+          echo "App did not become ready at $URL"; exit 1
