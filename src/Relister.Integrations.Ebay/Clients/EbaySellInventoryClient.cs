@@ -1434,7 +1434,7 @@ internal sealed class EbaySellInventoryClient
                 var primaryOffer = await TryGetPrimaryOfferAsync(accessToken, cmd.Sku, ct, preferredListingId: cmd.EbayItemId);
                 if (primaryOffer is not null && string.Equals(primaryOffer.Status, "UNPUBLISHED", StringComparison.OrdinalIgnoreCase))
                 {
-                    return new EbayActionResult(EbayRelistOutcomeKind.Succeeded, cmd.EbayItemId, primaryOffer.OfferId, null, null, null);
+                    return new EbayActionResult(EbayRelistOutcomeKind.Succeeded, cmd.EbayItemId, primaryOffer.OfferId, null, "OFFER_ALREADY_UNPUBLISHED", null);
                 }
                 offerId = primaryOffer?.OfferId;
                 marketplaceId = primaryOffer?.MarketplaceId;

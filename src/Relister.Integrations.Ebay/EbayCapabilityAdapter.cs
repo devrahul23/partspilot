@@ -530,11 +530,29 @@ public sealed class EbayCapabilityAdapter : IEbayListingOperations
         if (command.ManagementSource == EbayManagementSource.InventoryApi)
         {
             var invRes = await _inventoryClient.WithdrawOfferAsync(accessToken, command, ct);
-            if (invRes.Outcome == EbayRelistOutcomeKind.FailedKnown
-                && string.Equals(invRes.ErrorCode, "OFFER_NOT_FOUND", StringComparison.OrdinalIgnoreCase)
-                && long.TryParse(command.EbayItemId, out _))
+            var needsTradingConfirm =
+                long.TryParse(command.EbayItemId, out _)
+                && ((invRes.Outcome == EbayRelistOutcomeKind.FailedKnown
+                     && string.Equals(invRes.ErrorCode, "OFFER_NOT_FOUND", StringComparison.OrdinalIgnoreCase))
+                    || (invRes.Outcome == EbayRelistOutcomeKind.Succeeded
+                        && string.Equals(invRes.ErrorCode, "OFFER_ALREADY_UNPUBLISHED", StringComparison.OrdinalIgnoreCase)));
+
+            if (needsTradingConfirm)
             {
-                return await _tradingClient.EndFixedPriceItemAsync(accessToken, command, ct);
+                var tradingRes = await _tradingClient.EndFixedPriceItemAsync(accessToken, command, ct);
+                if (tradingRes.Outcome == EbayRelistOutcomeKind.Succeeded)
+                {
+                    return tradingRes;
+                }
+                // If Inventory offer was already UNPUBLISHED and Trading API confirms item already ended, treat as Succeeded.
+                if (string.Equals(invRes.ErrorCode, "OFFER_ALREADY_UNPUBLISHED", StringComparison.OrdinalIgnoreCase)
+                    && (tradingRes.ErrorCode is "1047" or "21916799" or "21916293"
+                        || (tradingRes.SanitizedErrorMessage?.Contains("already ended", StringComparison.OrdinalIgnoreCase) ?? false)
+                        || (tradingRes.SanitizedErrorMessage?.Contains("has ended", StringComparison.OrdinalIgnoreCase) ?? false)))
+                {
+                    return invRes;
+                }
+                return tradingRes;
             }
             return invRes;
         }
