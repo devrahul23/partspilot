@@ -261,18 +261,24 @@ public sealed class EbayTradingApiClient
         }
     }
 
+    private static readonly Encoding Utf8NoBom = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+
     private async Task<(bool Ok, string Body, string? RequestId, string? ErrorCode, string? ErrorMessage, bool IsRateLimited)> SendTradingCallAsync(
         string accessToken,
         string callName,
         string xmlBody,
         CancellationToken ct)
     {
+        var payload = xmlBody.TrimStart().StartsWith("<?xml", StringComparison.OrdinalIgnoreCase)
+            ? xmlBody
+            : $"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n{xmlBody}";
+
         using var req = new HttpRequestMessage(HttpMethod.Post, TradingEndpointUrl);
         req.Headers.TryAddWithoutValidation("X-EBAY-API-CALL-NAME", callName);
         req.Headers.TryAddWithoutValidation("X-EBAY-API-SITEID", MotorsUsSiteId);
         req.Headers.TryAddWithoutValidation("X-EBAY-API-COMPATIBILITY-LEVEL", CompatibilityLevel);
         req.Headers.TryAddWithoutValidation("X-EBAY-API-IAF-TOKEN", accessToken);
-        req.Content = new StringContent(xmlBody, Encoding.UTF8, "text/xml");
+        req.Content = new StringContent(payload, Utf8NoBom, "text/xml");
 
         using var resp = await _http.SendAsync(req, ct);
         var body = await resp.Content.ReadAsStringAsync(ct);
