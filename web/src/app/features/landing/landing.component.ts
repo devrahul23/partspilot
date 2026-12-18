@@ -22,7 +22,7 @@ import { ThemeService } from '../../core/services/theme.service';
                 </svg>
               </div>
               <div>
-                <span class="brand-name">eBay Manager</span>
+                <span class="brand-name">PartsPilot</span>
                 <span class="brand-sub">Used Auto Parts Console</span>
               </div>
             </div>
@@ -147,7 +147,7 @@ import { ThemeService } from '../../core/services/theme.service';
 
       <footer class="landing-footer muted">
         <div class="landing-inner" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-          <span>eBay Manager · Used Auto Parts Console</span>
+          <span>PartsPilot · Used Auto Parts Console</span>
           <div style="display: flex; gap: 14px; align-items: center; flex-wrap: wrap;">
             <a routerLink="/privacy" style="text-decoration: none;">Privacy Policy</a>
             <a routerLink="/terms" style="text-decoration: none;">Terms of Service</a>

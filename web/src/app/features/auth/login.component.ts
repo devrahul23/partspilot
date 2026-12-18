@@ -18,7 +18,7 @@ import { RegistrationConfigDto } from '../../core/models/relister.models';
       </div>
       <div class="linear-auth-box" style="max-width: 430px;">
         <div style="text-align: center; margin-bottom: 10px;">
-          <a routerLink="/" class="muted" style="font-size: 12px; text-decoration: none;">← Back to eBay Manager</a>
+          <a routerLink="/" class="muted" style="font-size: 12px; text-decoration: none;">← Back to PartsPilot</a>
         </div>
 
         <div class="linear-auth-logo">
@@ -30,13 +30,13 @@ import { RegistrationConfigDto } from '../../core/models/relister.models';
               <path d="M16 16h5v5" />
             </svg>
           </div>
-          <h1>eBay Manager</h1>
+          <h1>PartsPilot</h1>
           <p>
             {{ mode() === 'forgot'
               ? 'We will email you a secure 30-minute reset link'
               : mode() === 'register'
                 ? 'Create your isolated auto-parts workspace in 20 seconds'
-                : 'Sign in to your used auto-parts eBay console' }}
+                : 'Sign in to your used auto-parts console for eBay Motors' }}
           </p>
         </div>
 

@@ -22,8 +22,8 @@ public sealed class EmailOptions
     public bool EnableSsl { get; set; } = true;
     public string Username { get; set; } = string.Empty;
     public string Password { get; set; } = string.Empty;
-    public string FromEmail { get; set; } = "noreply@ebaymanager.local";
-    public string FromName { get; set; } = "eBay Manager";
+    public string FromEmail { get; set; } = "noreply@partspilot.local";
+    public string FromName { get; set; } = "PartsPilot";
     public string PublicAppUrl { get; set; } = "https://localhost:4200";
 }
 
@@ -259,11 +259,11 @@ public sealed class WorkspaceEmailNotifier : IListingChangeNotifier
             .Select(t => t.Name)
             .FirstOrDefaultAsync(ct) ?? "Your Workspace";
 
-        var subject = $"[eBay Manager] Test Listing Alert — {tenantName}";
-        var text = $"Hello from eBay Manager!\n\nYour listing-change email alerts for {tenantName} are working.\nYou will receive updates whenever products are created, edited, delisted, relisted, or finished in bulk.\n";
+        var subject = $"[PartsPilot] Test Listing Alert — {tenantName}";
+        var text = $"Hello from PartsPilot!\n\nYour listing-change email alerts for {tenantName} are working.\nYou will receive updates whenever products are created, edited, delisted, relisted, or finished in bulk.\n";
         var html = $"""
             <div style="font-family:Inter,Segoe UI,Arial,sans-serif;max-width:560px;margin:0 auto;color:#0f172a;">
-              <h2 style="margin:0 0 8px;color:#4f46e5;">eBay Manager — Test Alert</h2>
+              <h2 style="margin:0 0 8px;color:#4f46e5;">PartsPilot — Test Alert</h2>
               <p style="margin:0 0 12px;">Email notifications for <strong>{WebUtility.HtmlEncode(tenantName)}</strong> are active.</p>
               <p style="margin:0;color:#475569;font-size:13px;">You will receive formatted updates with before/after field diffs whenever listings are created, edited, delisted, relisted, or completed in bulk.</p>
             </div>
@@ -315,7 +315,7 @@ public sealed class WorkspaceEmailNotifier : IListingChangeNotifier
             var timestamp = _clock.UtcNow.ToString("yyyy-MM-dd HH:mm:ss 'UTC'");
 
             var textSb = new StringBuilder();
-            textSb.AppendLine($"eBay Manager Listing Update ({tenantName})");
+            textSb.AppendLine($"PartsPilot Listing Update ({tenantName})");
             textSb.AppendLine($"Action: {notification.SubjectTag}");
             textSb.AppendLine($"Product: {notification.Title}");
             if (!string.IsNullOrWhiteSpace(notification.Sku)) textSb.AppendLine($"SKU: {notification.Sku}");
@@ -371,7 +371,7 @@ public sealed class WorkspaceEmailNotifier : IListingChangeNotifier
                   {summaryHtml}
                   {diffsHtml}
                   <div style="margin-top:16px;padding-top:12px;border-top:1px solid #e2e8f0;font-size:11.5px;color:#64748b;">
-                    Manage alert preferences anytime under Settings → Email Alerts in <a href="{_emailSender.PublicAppUrl}/settings">eBay Manager</a>.
+                    Manage alert preferences anytime under Settings → Email Alerts in <a href="{_emailSender.PublicAppUrl}/settings">PartsPilot</a>.
                   </div>
                 </div>
                 """;

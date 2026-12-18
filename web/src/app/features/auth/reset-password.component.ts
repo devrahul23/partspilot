@@ -22,7 +22,7 @@ import { AuthService } from '../../core/services/auth.service';
             </svg>
           </div>
           <h1>Choose a new password</h1>
-          <p>Enter a strong password (minimum 8 characters) for your eBay Manager account.</p>
+          <p>Enter a strong password (minimum 8 characters) for your PartsPilot account.</p>
         </div>
 
         <div class="polaris-card polaris-card-pad">

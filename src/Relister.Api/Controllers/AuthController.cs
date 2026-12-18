@@ -470,17 +470,17 @@ public sealed class AuthController : ControllerBase
             : _emailSender.PublicAppUrl;
         var resetUrl = $"{appBaseUrl}/reset-password?token={Uri.EscapeDataString(rawToken)}";
 
-        var textBody = $"Reset your eBay Manager password:\n\n{resetUrl}\n\nThis link expires in 30 minutes. If you did not request a password reset, you can safely ignore this email.";
+        var textBody = $"Reset your PartsPilot password:\n\n{resetUrl}\n\nThis link expires in 30 minutes. If you did not request a password reset, you can safely ignore this email.";
         var htmlBody = $"""
             <div style="font-family:Inter,Segoe UI,Arial,sans-serif;max-width:540px;margin:0 auto;color:#0f172a;border:1px solid #e2e8f0;border-radius:10px;padding:24px;">
-              <h2 style="margin:0 0 10px;font-size:18px;">Reset your eBay Manager password</h2>
+              <h2 style="margin:0 0 10px;font-size:18px;">Reset your PartsPilot password</h2>
               <p style="margin:0 0 16px;color:#334155;font-size:14px;">Click the button below to choose a new password. This link expires in 30 minutes and can only be used once.</p>
               <a href="{System.Net.WebUtility.HtmlEncode(resetUrl)}" style="display:inline-block;background:#4f46e5;color:#ffffff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600;font-size:14px;">Reset Password</a>
               <p style="margin:16px 0 0;color:#64748b;font-size:12px;">If you didn't request this reset, you can safely ignore this email.</p>
             </div>
             """;
 
-        await _emailSender.SendAsync([user.Email], "[eBay Manager] Reset your password", htmlBody, textBody, ct);
+        await _emailSender.SendAsync([user.Email], "[PartsPilot] Reset your password", htmlBody, textBody, ct);
 
         // Only expose direct reset URL in local Development when SMTP is not configured yet.
         var devResetUrl = _env.IsDevelopment() && !_emailSender.IsSmtpConfigured ? resetUrl : null;
@@ -711,9 +711,9 @@ public sealed class AuthController : ControllerBase
         await _db.SaveChangesAsync(ct);
 
         // Notify both old and new email addresses as a security notice
-        var noticeText = $"Your eBay Manager sign-in email was changed from {oldEmail} to {newEmail} at {now:yyyy-MM-dd HH:mm:ss} UTC. If you did not make this change, contact your workspace owner immediately.";
-        var noticeHtml = $"<div style=\"font-family:Inter,Segoe UI,Arial,sans-serif;max-width:540px;color:#0f172a;\"><h2 style=\"margin:0 0 8px;\">Account Email Updated</h2><p style=\"margin:0;color:#334155;\">Your eBay Manager sign-in email was changed from <strong>{System.Net.WebUtility.HtmlEncode(oldEmail)}</strong> to <strong>{System.Net.WebUtility.HtmlEncode(newEmail)}</strong>.</p></div>";
-        await _emailSender.SendAsync([oldEmail, newEmail], "[eBay Manager] Your sign-in email was updated", noticeHtml, noticeText, ct);
+        var noticeText = $"Your PartsPilot sign-in email was changed from {oldEmail} to {newEmail} at {now:yyyy-MM-dd HH:mm:ss} UTC. If you did not make this change, contact your workspace owner immediately.";
+        var noticeHtml = $"<div style=\"font-family:Inter,Segoe UI,Arial,sans-serif;max-width:540px;color:#0f172a;\"><h2 style=\"margin:0 0 8px;\">Account Email Updated</h2><p style=\"margin:0;color:#334155;\">Your PartsPilot sign-in email was changed from <strong>{System.Net.WebUtility.HtmlEncode(oldEmail)}</strong> to <strong>{System.Net.WebUtility.HtmlEncode(newEmail)}</strong>.</p></div>";
+        await _emailSender.SendAsync([oldEmail, newEmail], "[PartsPilot] Your sign-in email was updated", noticeHtml, noticeText, ct);
 
         AppendRefreshCookie(rawRefresh, now.AddDays(14));
         return Ok(new LoginResponse(accessToken, expiresAt, user.UserId, user.TenantId, user.Email, user.Role, tenantName));

@@ -10,7 +10,7 @@ import { ThemeService } from '../../core/services/theme.service';
     <div class="legal-page">
       <div class="legal-inner">
         <div class="legal-top">
-          <a routerLink="/" class="btn sm">← Back to eBay Manager</a>
+          <a routerLink="/" class="btn sm">← Back to PartsPilot</a>
           <button type="button" class="theme-toggle" (click)="theme.toggle()">
             {{ theme.theme() === 'light' ? 'Dark' : 'Light' }}
           </button>
@@ -19,7 +19,7 @@ import { ThemeService } from '../../core/services/theme.service';
         <article class="polaris-card polaris-card-pad legal-doc">
           <div class="pill info" style="margin-bottom: 10px;">eBay Developer &amp; Seller Privacy Compliance</div>
           <h1>Privacy Policy</h1>
-          <p class="muted" style="margin-top: 4px;">Effective Date: December 2026 · eBay Manager (Used Auto Parts Console)</p>
+          <p class="muted" style="margin-top: 4px;">Effective Date: December 2026 · PartsPilot (Used Auto Parts Console)</p>
 
           <h2>1. Information We Collect</h2>
           <p>
@@ -79,7 +79,7 @@ export class PrivacyPolicyComponent {
     <div class="legal-page">
       <div class="legal-inner">
         <div class="legal-top">
-          <a routerLink="/" class="btn sm">← Back to eBay Manager</a>
+          <a routerLink="/" class="btn sm">← Back to PartsPilot</a>
           <button type="button" class="theme-toggle" (click)="theme.toggle()">
             {{ theme.theme() === 'light' ? 'Dark' : 'Light' }}
           </button>
@@ -88,7 +88,7 @@ export class PrivacyPolicyComponent {
         <article class="polaris-card polaris-card-pad legal-doc">
           <div class="pill neutral" style="margin-bottom: 10px;">Platform Terms</div>
           <h1>Terms of Service</h1>
-          <p class="muted" style="margin-top: 4px;">Effective Date: December 2026 · eBay Manager (Used Auto Parts Console)</p>
+          <p class="muted" style="margin-top: 4px;">Effective Date: December 2026 · PartsPilot (Used Auto Parts Console)</p>
 
           <h2>1. Seller Responsibility</h2>
           <p>
@@ -98,7 +98,7 @@ export class PrivacyPolicyComponent {
 
           <h2>2. Approval-First Operations &amp; Safety Caps</h2>
           <p>
-            eBay Manager provides daily per-action safety caps, kill switches, and approval-first relist previews to help prevent
+            PartsPilot provides daily per-action safety caps, kill switches, and approval-first relist previews to help prevent
             accidental bulk mutations. You may adjust safety caps anytime under Workspace Settings.
           </p>
 
