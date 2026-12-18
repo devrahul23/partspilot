@@ -1297,6 +1297,82 @@ public sealed class EfRelisterRepository : IRelisterRepository
         return listing;
     }
 
+    public async Task RecordFailedDelistOperationAsync(
+        Guid tenantId,
+        Guid listingId,
+        Guid ebayAccountId,
+        Guid userId,
+        string? sku,
+        string ebayItemId,
+        string reason,
+        string failureCode,
+        string failureReason,
+        DateTimeOffset now,
+        CancellationToken ct)
+    {
+        await using var tx = await _db.Database.BeginTransactionAsync(ct);
+        var opId = Guid.NewGuid();
+        var detailJson = System.Text.Json.JsonSerializer.Serialize(new
+        {
+            action = "Delist",
+            sku,
+            ebayItemId,
+            reason,
+            failureCode,
+            failureReason
+        });
+
+        _db.ListingOperations.Add(new ListingOperation
+        {
+            OperationId = opId,
+            TenantId = tenantId,
+            ListingId = listingId,
+            EbayAccountId = ebayAccountId,
+            Action = OperationAction.Delist,
+            State = OperationState.Failed,
+            IdempotencyKey = $"delist-fail:{listingId:N}:{opId:N}",
+            RequestHash = opId.ToString("N"),
+            PreviewHash = opId.ToString("N"),
+            ApprovedBy = userId,
+            ApprovedAt = now,
+            Attempts = 1,
+            ExternalIdsJson = detailJson,
+            FailureCode = failureCode.Length > 128 ? failureCode[..128] : failureCode,
+            FailureReason = failureReason.Length > 1000 ? failureReason[..1000] : failureReason,
+            RowVersion = 1,
+            CreatedAt = now,
+            UpdatedAt = now
+        });
+
+        await _db.SaveChangesAsync(ct);
+
+        _db.OperationEvents.Add(new OperationEvent
+        {
+            EventId = Guid.NewGuid(),
+            TenantId = tenantId,
+            OperationId = opId,
+            FromState = OperationState.Running,
+            ToState = OperationState.Failed,
+            At = now,
+            DetailJson = detailJson
+        });
+
+        _db.AuditLogs.Add(new AuditLog
+        {
+            AuditLogId = Guid.NewGuid(),
+            TenantId = tenantId,
+            UserId = userId,
+            Action = "ListingDelistFailed",
+            EntityType = "Listing",
+            EntityId = listingId.ToString("N"),
+            At = now,
+            DetailsJson = detailJson
+        });
+
+        await _db.SaveChangesAsync(ct);
+        await tx.CommitAsync(ct);
+    }
+
     public async Task MarkListingRelistedAsync(
         Guid tenantId,
         Guid listingId,

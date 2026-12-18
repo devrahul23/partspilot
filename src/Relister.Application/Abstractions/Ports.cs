@@ -383,6 +383,7 @@ public interface IRelisterRepository
     Task<Listing> CreateListingAsync(Listing listing, ListingSnapshot snapshot, ListingOperation operation, OperationEvent opEvent, AuditLog auditLog, CancellationToken ct);
     Task<Listing?> UpdateListingAsync(Guid tenantId, Guid listingId, Guid userId, string title, decimal price, int quantity, string? sku, string? categoryId, bool? hasFitment, string? snapshotJson, string changeSummaryJson, DateTimeOffset now, CancellationToken ct);
     Task<Listing?> DelistListingAsync(Guid tenantId, Guid listingId, Guid userId, string reason, DateTimeOffset now, CancellationToken ct);
+    Task RecordFailedDelistOperationAsync(Guid tenantId, Guid listingId, Guid ebayAccountId, Guid userId, string? sku, string ebayItemId, string reason, string failureCode, string failureReason, DateTimeOffset now, CancellationToken ct) => Task.CompletedTask;
     Task MarkListingRelistedAsync(Guid tenantId, Guid listingId, string? newEbayItemId, DateTimeOffset now, CancellationToken ct);
     Task SaveCsvImportAsync(InventoryCsvImport import, IReadOnlyList<InventoryCsvRow> rows, IReadOnlyList<SkuMapping> autoMappings, AuditLog auditLog, CancellationToken ct);
     Task UpsertEbayAccountAsync(EbayAccount account, AuditLog auditLog, CancellationToken ct);

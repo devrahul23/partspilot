@@ -3451,7 +3451,20 @@ public sealed class RelistWorkflowService
             }
             else
             {
-                var errMsg = res?.SanitizedErrorMessage ?? res?.ErrorCode ?? "eBay rejected delist request.";
+                var errCode = res?.ErrorCode ?? "EBAY_DELIST_FAILED";
+                var errMsg = res?.SanitizedErrorMessage ?? errCode;
+                await _repo.RecordFailedDelistOperationAsync(
+                    tenantId,
+                    listing.ListingId,
+                    listing.EbayAccountId,
+                    userId,
+                    listing.Sku,
+                    listing.EbayItemId,
+                    reason,
+                    errCode,
+                    errMsg,
+                    now,
+                    ct);
                 errors.Add($"{listing.Sku ?? listing.EbayItemId}: {errMsg}");
             }
         }
