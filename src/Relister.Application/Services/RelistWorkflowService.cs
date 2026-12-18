@@ -523,6 +523,14 @@ public sealed class RelistWorkflowService
             var verifyEvt = OperationStateMachine.Transition(op, OperationState.Verifying, _clock.UtcNow, "{\"reason\":\"AlreadyActiveOnEbay\"}");
             await _repo.RecordOperationTransitionAsync(op, verifyEvt, ct: ct);
 
+            var activeId = preCheck.ActiveItemId ?? listing.EbayItemId;
+            op.ExternalIdsJson = JsonSerializer.Serialize(new
+            {
+                action = "Relist",
+                alreadyActive = true,
+                newEbayItemId = activeId,
+                summary = $"Verified active on eBay (Item {activeId})"
+            });
             var succeedEvt = OperationStateMachine.Transition(op, OperationState.Succeeded, _clock.UtcNow, "{\"alreadyActive\":true}");
             var lineage = preCheck.ActiveItemId is not null && preCheck.ActiveItemId != listing.EbayItemId
                 ? new ListingLineage

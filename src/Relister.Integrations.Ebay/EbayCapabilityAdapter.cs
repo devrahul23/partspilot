@@ -520,18 +520,29 @@ public sealed class EbayCapabilityAdapter : IEbayListingOperations
         return result;
     }
 
-    public Task<EbayActionResult> DelistListingOnEbayAsync(string accessToken, EbayDelistCommand command, CancellationToken ct)
+    public async Task<EbayActionResult> DelistListingOnEbayAsync(string accessToken, EbayDelistCommand command, CancellationToken ct)
     {
         if (_options.UseMock)
         {
-            return _mock.DelistListingOnEbayAsync(accessToken, command, ct);
+            return await _mock.DelistListingOnEbayAsync(accessToken, command, ct);
+        }
+
+        if (command.ManagementSource == EbayManagementSource.InventoryApi)
+        {
+            var invRes = await _inventoryClient.WithdrawOfferAsync(accessToken, command, ct);
+            if (invRes.Outcome == EbayRelistOutcomeKind.FailedKnown
+                && string.Equals(invRes.ErrorCode, "OFFER_NOT_FOUND", StringComparison.OrdinalIgnoreCase)
+                && long.TryParse(command.EbayItemId, out _))
+            {
+                return await _tradingClient.EndFixedPriceItemAsync(accessToken, command, ct);
+            }
+            return invRes;
         }
 
         return command.ManagementSource switch
         {
-            EbayManagementSource.InventoryApi => _inventoryClient.WithdrawOfferAsync(accessToken, command, ct),
-            EbayManagementSource.TradingApi or EbayManagementSource.ThirdPartyTool => _tradingClient.EndFixedPriceItemAsync(accessToken, command, ct),
-            _ => _graphQlClient.EndListingAsync(accessToken, command, ct)
+            EbayManagementSource.TradingApi or EbayManagementSource.ThirdPartyTool => await _tradingClient.EndFixedPriceItemAsync(accessToken, command, ct),
+            _ => await _graphQlClient.EndListingAsync(accessToken, command, ct)
         };
     }
 

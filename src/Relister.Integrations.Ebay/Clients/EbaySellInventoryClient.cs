@@ -1428,14 +1428,16 @@ internal sealed class EbaySellInventoryClient
         try
         {
             var offerId = cmd.OfferId;
+            string? marketplaceId = null;
             if (string.IsNullOrWhiteSpace(offerId) && !string.IsNullOrWhiteSpace(cmd.Sku))
             {
-                var primaryOffer = await TryGetPrimaryOfferAsync(accessToken, cmd.Sku, ct);
+                var primaryOffer = await TryGetPrimaryOfferAsync(accessToken, cmd.Sku, ct, preferredListingId: cmd.EbayItemId);
                 if (primaryOffer is not null && string.Equals(primaryOffer.Status, "UNPUBLISHED", StringComparison.OrdinalIgnoreCase))
                 {
                     return new EbayActionResult(EbayRelistOutcomeKind.Succeeded, cmd.EbayItemId, primaryOffer.OfferId, null, null, null);
                 }
                 offerId = primaryOffer?.OfferId;
+                marketplaceId = primaryOffer?.MarketplaceId;
             }
 
             if (string.IsNullOrWhiteSpace(offerId))
@@ -1446,7 +1448,8 @@ internal sealed class EbaySellInventoryClient
             using var req = EbayHttpHelpers.CreateAuthorizedRequest(
                 HttpMethod.Post,
                 $"{_options.ApiBaseUrl}/sell/inventory/v1/offer/{Uri.EscapeDataString(offerId)}/withdraw",
-                accessToken);
+                accessToken,
+                NormalizeInventoryMarketplace(marketplaceId));
             using var resp = await _http.SendAsync(req, ct);
             var body = await resp.Content.ReadAsStringAsync(ct);
             var reqId = EbayHttpHelpers.ExtractRequestId(resp);
@@ -1650,7 +1653,11 @@ internal sealed class EbaySellInventoryClient
 
     private sealed record OfferSnapshot(string OfferId, string? ListingId, string MarketplaceId, string CategoryId, string Status, decimal Price, string Currency, int Quantity, string? ListingDescription = null);
 
-    private async Task<OfferSnapshot?> TryGetPrimaryOfferAsync(string accessToken, string sku, CancellationToken ct)
+    private async Task<OfferSnapshot?> TryGetPrimaryOfferAsync(
+        string accessToken,
+        string sku,
+        CancellationToken ct,
+        string? preferredListingId = null)
     {
         using var req = EbayHttpHelpers.CreateAuthorizedRequest(
             HttpMethod.Get,
@@ -1666,7 +1673,40 @@ internal sealed class EbaySellInventoryClient
             return null;
         }
 
-        var first = offers[0];
+        // Prefer: (1) exact matching listingId, (2) any PUBLISHED offer, (3) any offer with a listingId, (4) offers[0].
+        JsonElement chosen = offers[0];
+        var bestRank = -1;
+        foreach (var candidate in offers.EnumerateArray())
+        {
+            var candListingId = candidate.TryGetProperty("listing", out var clObj) && clObj.TryGetProperty("listingId", out var clid)
+                ? clid.GetString()
+                : null;
+            var candStatus = candidate.TryGetProperty("status", out var csEl) ? csEl.GetString() ?? string.Empty : string.Empty;
+            var isPublished = string.Equals(candStatus, "PUBLISHED", StringComparison.OrdinalIgnoreCase);
+
+            var rank = 0;
+            if (!string.IsNullOrWhiteSpace(preferredListingId)
+                && string.Equals(candListingId, preferredListingId, StringComparison.OrdinalIgnoreCase))
+            {
+                rank = isPublished ? 4 : 3;
+            }
+            else if (isPublished)
+            {
+                rank = 2;
+            }
+            else if (!string.IsNullOrWhiteSpace(candListingId))
+            {
+                rank = 1;
+            }
+
+            if (rank > bestRank)
+            {
+                bestRank = rank;
+                chosen = candidate;
+            }
+        }
+
+        var first = chosen;
         var offerId = first.TryGetProperty("offerId", out var oid) ? oid.GetString() ?? string.Empty : string.Empty;
         var listingId = first.TryGetProperty("listing", out var lObj) && lObj.TryGetProperty("listingId", out var lid) ? lid.GetString() : null;
         var mp = first.TryGetProperty("marketplaceId", out var mpEl) ? mpEl.GetString() ?? "EBAY_MOTORS_US" : "EBAY_MOTORS_US";

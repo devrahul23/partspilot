@@ -117,8 +117,16 @@ type OpFilter = 'all' | 'reconcile' | 'succeeded' | 'failed';
                     <span style="font-size: 12px; color: var(--text-primary); font-weight: 500;">{{ summary }}</span>
                   } @else if (op.externalIdsJson) {
                     <span class="mono muted" style="font-size: 11.5px;">{{ op.externalIdsJson }}</span>
-                  } @else {
+                  } @else if (op.state === 'Queued' || op.state === 'Approved' || op.state === 'PendingApproval') {
                     <span class="muted" style="font-size: 12px;">Awaiting worker pickup</span>
+                  } @else if (op.state === 'Running' || op.state === 'Verifying') {
+                    <span class="muted" style="font-size: 12px;">Executing on eBay...</span>
+                  } @else if (op.state === 'Succeeded') {
+                    <span style="font-size: 12px; color: var(--text-primary); font-weight: 500;">Completed on eBay</span>
+                  } @else if (op.state === 'Cancelled') {
+                    <span class="muted" style="font-size: 12px;">Cancelled</span>
+                  } @else {
+                    <span class="muted" style="font-size: 12px;">—</span>
                   }
                 </td>
                 <td class="muted tnum" style="font-size: 12px;">{{ op.approvedAt | date:'short' }}</td>
