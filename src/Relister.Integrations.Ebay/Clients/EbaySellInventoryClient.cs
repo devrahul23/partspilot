@@ -1343,18 +1343,44 @@ internal sealed class EbaySellInventoryClient
                         };
                         offerNode["pricingSummary"] = pricing;
 
-                        using var putOfferReq = EbayHttpHelpers.CreateAuthorizedRequest(
-                            HttpMethod.Put,
-                            $"{_options.ApiBaseUrl}/sell/inventory/v1/offer/{Uri.EscapeDataString(pqRes.OfferId)}",
-                            accessToken,
-                            effectiveMarketplace,
-                            offerNode);
-                        using var putOfferResp = await _http.SendAsync(putOfferReq, ct);
-                        if (!putOfferResp.IsSuccessStatusCode)
+                        EbayActionResult? putOfferError = null;
+                        for (int attempt = 0; attempt < 3; attempt++)
                         {
+                            if (attempt > 0)
+                            {
+                                await Task.Delay(TimeSpan.FromMilliseconds(800 * attempt), ct);
+                            }
+
+                            using var putOfferReq = EbayHttpHelpers.CreateAuthorizedRequest(
+                                HttpMethod.Put,
+                                $"{_options.ApiBaseUrl}/sell/inventory/v1/offer/{Uri.EscapeDataString(pqRes.OfferId)}",
+                                accessToken,
+                                effectiveMarketplace,
+                                offerNode);
+                            using var putOfferResp = await _http.SendAsync(putOfferReq, ct);
+                            if (putOfferResp.IsSuccessStatusCode)
+                            {
+                                putOfferError = null;
+                                break;
+                            }
+
                             var errBody = await putOfferResp.Content.ReadAsStringAsync(ct);
                             var (outcome, code, msg) = EbayHttpHelpers.ClassifyHttpFailure(putOfferResp.StatusCode, errBody);
-                            return new EbayActionResult(outcome, cmd.EbayItemId, pqRes.OfferId, EbayHttpHelpers.ExtractRequestId(putOfferResp), code, msg);
+                            putOfferError = new EbayActionResult(outcome, cmd.EbayItemId, pqRes.OfferId, EbayHttpHelpers.ExtractRequestId(putOfferResp), code, msg);
+
+                            var isTransientEbayFramework =
+                                (msg?.Contains("Web Service framework internal error", StringComparison.OrdinalIgnoreCase) ?? false)
+                                || (msg?.Contains("System error. Unable to process your request", StringComparison.OrdinalIgnoreCase) ?? false)
+                                || (int)putOfferResp.StatusCode >= 500;
+                            if (!isTransientEbayFramework)
+                            {
+                                break;
+                            }
+                        }
+
+                        if (putOfferError is not null)
+                        {
+                            return putOfferError;
                         }
                     }
                 }
@@ -1374,7 +1400,7 @@ internal sealed class EbaySellInventoryClient
         {
             var sku = cmd.Sku ?? cmd.EbayItemId;
             var offer = string.IsNullOrWhiteSpace(cmd.OfferId)
-                ? await TryGetPrimaryOfferAsync(accessToken, sku, ct)
+                ? await TryGetPrimaryOfferAsync(accessToken, sku, ct, preferredListingId: cmd.EbayItemId)
                 : new OfferSnapshot(cmd.OfferId, cmd.EbayItemId, cmd.MarketplaceId, string.Empty, "PUBLISHED", cmd.Price, cmd.Currency, cmd.Quantity);
 
             var payload = new
